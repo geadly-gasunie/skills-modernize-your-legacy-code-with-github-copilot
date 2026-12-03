@@ -109,8 +109,8 @@ The rules below are derived from the code. The system is a generic account manag
 ### Credits
 
 5. **Credits are always accepted** in the current code. There is no maximum credit amount beyond the field size.
-6. **Amount range.** Amounts are unsigned `PIC 9(6)V99`, so they range from **0.00 to 999,999.99**. Negative amounts cannot be entered.
-7. **Overflow risk.** The `ADD` statement has no `ON SIZE ERROR` clause. If the new balance would exceed 999,999.99, the high-order digits may be truncated. This is a known gap, not a deliberate rule.
+6. **Amount range.** Amounts are unsigned `PIC 9(6)V99`, so they range from **0.00 to 999,999.99**. A negative amount is not rejected: the sign is dropped, so `-50` is applied as `50`. Decimals beyond two places are truncated (`10.999` becomes `10.99`).
+7. **Overflow.** The `ADD` statement has no `ON SIZE ERROR` clause. If the new balance would exceed 999,999.99, the high-order digits are dropped. For example, a credit of 500,000 on a balance of 501,000.00 resets the balance to 1,000.00. This is a known gap, not a deliberate rule.
 
 ### Debits
 
@@ -121,7 +121,7 @@ The rules below are derived from the code. The system is a generic account manag
 ### Input handling
 
 11. **Menu choice.** The choice is read into a single digit (`PIC 9`). Only `1` through `4` are valid. Any other digit shows an error and redisplays the menu.
-12. **Amount input.** The amount is read with `ACCEPT` and no validation is performed. The behavior for non-numeric input depends on the COBOL runtime and is not defined by the code.
+12. **Amount input.** The amount is read with `ACCEPT` and not validated. A non-numeric value (for example `abc`) is treated as `0`, and the program still reports the credit or debit as successful.
 
 ## Program Flow Examples
 
